@@ -5,10 +5,53 @@ import { GlassCard } from './components/GlassCard';
 import { BreathingCircle } from './components/BreathingCircle';
 import { JournalEntry } from './components/JournalEntry';
 import { ResourceCard } from './components/ResourceCard';
+import { Login } from './components/Login';
+import { Personalization, PersonalizationData } from './components/Personalization';
 
 export default function App() {
+  const [appState, setAppState] = useState<'login' | 'personalization' | 'main'>('login');
   const [activeTab, setActiveTab] = useState<'home' | 'breathe' | 'journal' | 'resources'>('home');
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
+  const [personalizationData, setPersonalizationData] = useState<PersonalizationData | null>(null);
+
+  const handleLogin = () => {
+    setAppState('personalization');
+  };
+
+  const handlePersonalizationComplete = (data: PersonalizationData) => {
+    setPersonalizationData(data);
+    setAppState('main');
+  };
+
+  const getPersonalizedQuote = (mood: string) => {
+    if (!personalizationData) return '';
+    
+    const emojis = {
+      happy: '🌟',
+      sad: '💙',
+      anxious: '🌊',
+      loved: '💝',
+      neutral: '✨',
+    };
+
+    const activities = {
+      happy: personalizationData.happyActivity,
+      sad: personalizationData.sadActivity,
+      anxious: personalizationData.anxiousActivity,
+      loved: personalizationData.lovedActivity,
+      neutral: personalizationData.neutralActivity,
+    };
+
+    const messages = {
+      happy: `Keep that positive energy going! Maybe it's a good time to ${activities.happy} ${emojis.happy}`,
+      sad: `It's okay to feel this way. Take some time to ${activities.sad} and be gentle with yourself ${emojis.sad}`,
+      anxious: `Take a deep breath. Try to ${activities.anxious} to help you feel more grounded ${emojis.anxious}`,
+      loved: `You deserve all this love! Maybe ${activities.loved} would help you celebrate this feeling ${emojis.loved}`,
+      neutral: `A balanced day is still a good day. Consider ${activities.neutral} to maintain your energy ${emojis.neutral}`,
+    };
+
+    return messages[mood as keyof typeof messages] || '';
+  };
 
   const moodQuotes = {
     happy: "Your positive energy is contagious. Keep spreading that light throughout your unit! 🌟",
@@ -102,319 +145,336 @@ export default function App() {
         >
           {/* Content Area with Scroll */}
           <div className="h-full overflow-y-auto pb-24 pt-12 px-5">
-            {/* Home Tab */}
-            {activeTab === 'home' && (
-              <div className="space-y-6 animate-in fade-in duration-300">
-                {/* Header with Logo */}
-                <div className="text-center mb-8">
-                  <div className="flex items-center justify-center gap-2 mb-3">
-                    <HeartPulse className="w-8 h-8 text-white" />
-                    <h1 className="text-white">NURture</h1>
-                  </div>
-                  <p className="text-white/70">How are you feeling after your shift?</p>
-                </div>
+            {/* Login Tab */}
+            {appState === 'login' && (
+              <Login onLogin={handleLogin} />
+            )}
 
-                {/* Mood Tracking */}
-                <GlassCard>
-                  <h3 className="text-white mb-4">Today's Mood</h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    <MoodCard
-                      icon="happy"
-                      label="Happy"
-                      isSelected={selectedMood === 'happy'}
-                      onClick={() => setSelectedMood('happy')}
-                    />
-                    <MoodCard
-                      icon="neutral"
-                      label="Okay"
-                      isSelected={selectedMood === 'neutral'}
-                      onClick={() => setSelectedMood('neutral')}
-                    />
-                    <MoodCard
-                      icon="sad"
-                      label="Sad"
-                      isSelected={selectedMood === 'sad'}
-                      onClick={() => setSelectedMood('sad')}
-                    />
-                    <MoodCard
-                      icon="loved"
-                      label="Loved"
-                      isSelected={selectedMood === 'loved'}
-                      onClick={() => setSelectedMood('loved')}
-                    />
-                    <MoodCard
-                      icon="anxious"
-                      label="Anxious"
-                      isSelected={selectedMood === 'anxious'}
-                      onClick={() => setSelectedMood('anxious')}
-                    />
-                    <button className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl backdrop-blur-md bg-white/10 border border-white/20 hover:bg-white/20 transition-all duration-300">
-                      <Plus className="w-8 h-8 text-white/80" />
-                      <span className="text-sm text-white/80">More</span>
-                    </button>
-                  </div>
-                </GlassCard>
+            {/* Personalization Tab */}
+            {appState === 'personalization' && (
+              <Personalization onComplete={handlePersonalizationComplete} />
+            )}
 
-                {/* Mood Quote - Shows when mood is selected */}
-                {selectedMood && (
-                  <GlassCard className="animate-in fade-in duration-500">
-                    <div className="text-center">
-                      <p className="text-white/90 italic">
-                        {moodQuotes[selectedMood as keyof typeof moodQuotes]}
-                      </p>
+            {/* Main Tab */}
+            {appState === 'main' && (
+              <>
+                {/* Home Tab */}
+                {activeTab === 'home' && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    {/* Header with Logo */}
+                    <div className="text-center mb-8">
+                      <div className="flex items-center justify-center gap-2 mb-3">
+                        <HeartPulse className="w-8 h-8 text-white" />
+                        <h1 className="text-white">NURture</h1>
+                      </div>
+                      <p className="text-white/70">How are you feeling after your shift?</p>
                     </div>
-                  </GlassCard>
+
+                    {/* Mood Tracking */}
+                    <GlassCard>
+                      <h3 className="text-white mb-4">Today's Mood</h3>
+                      <div className="grid grid-cols-3 gap-3">
+                        <MoodCard
+                          icon="happy"
+                          label="Happy"
+                          isSelected={selectedMood === 'happy'}
+                          onClick={() => setSelectedMood('happy')}
+                        />
+                        <MoodCard
+                          icon="neutral"
+                          label="Okay"
+                          isSelected={selectedMood === 'neutral'}
+                          onClick={() => setSelectedMood('neutral')}
+                        />
+                        <MoodCard
+                          icon="sad"
+                          label="Sad"
+                          isSelected={selectedMood === 'sad'}
+                          onClick={() => setSelectedMood('sad')}
+                        />
+                        <MoodCard
+                          icon="loved"
+                          label="Loved"
+                          isSelected={selectedMood === 'loved'}
+                          onClick={() => setSelectedMood('loved')}
+                        />
+                        <MoodCard
+                          icon="anxious"
+                          label="Anxious"
+                          isSelected={selectedMood === 'anxious'}
+                          onClick={() => setSelectedMood('anxious')}
+                        />
+                        <button className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl backdrop-blur-md bg-white/10 border border-white/20 hover:bg-white/20 transition-all duration-300">
+                          <Plus className="w-8 h-8 text-white/80" />
+                          <span className="text-sm text-white/80">More</span>
+                        </button>
+                      </div>
+                    </GlassCard>
+
+                    {/* Mood Quote - Shows when mood is selected */}
+                    {selectedMood && (
+                      <GlassCard className="animate-in fade-in duration-500">
+                        <div className="text-center">
+                          <p className="text-white/90 italic">
+                            {getPersonalizedQuote(selectedMood) || moodQuotes[selectedMood as keyof typeof moodQuotes]}
+                          </p>
+                        </div>
+                      </GlassCard>
+                    )}
+
+                    {/* Quick Actions */}
+                    <GlassCard>
+                      <h3 className="text-white mb-4">Quick Actions</h3>
+                      <div className="space-y-3">
+                        <button
+                          onClick={() => setActiveTab('breathe')}
+                          className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300 flex items-center gap-3"
+                        >
+                          <Wind className="w-5 h-5 text-white" />
+                          <span className="text-white">Start Breathing Exercise</span>
+                        </button>
+                        <button
+                          onClick={() => setActiveTab('journal')}
+                          className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300 flex items-center gap-3"
+                        >
+                          <BookOpen className="w-5 h-5 text-white" />
+                          <span className="text-white">Write in Journal</span>
+                        </button>
+                      </div>
+                    </GlassCard>
+
+                    {/* Daily Affirmation for Nurses */}
+                    <GlassCard className="text-center">
+                      <Sparkles className="w-8 h-8 text-yellow-200 mx-auto mb-3" />
+                      <p className="text-white/90 italic">
+                        "You can't pour from an empty cup. Taking care of yourself isn't selfish—it's essential."
+                      </p>
+                      <p className="text-white/60 text-sm mt-2">Affirmation for Nurses</p>
+                    </GlassCard>
+                  </div>
                 )}
 
-                {/* Quick Actions */}
-                <GlassCard>
-                  <h3 className="text-white mb-4">Quick Actions</h3>
-                  <div className="space-y-3">
-                    <button
-                      onClick={() => setActiveTab('breathe')}
-                      className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300 flex items-center gap-3"
-                    >
-                      <Wind className="w-5 h-5 text-white" />
-                      <span className="text-white">Start Breathing Exercise</span>
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('journal')}
-                      className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300 flex items-center gap-3"
-                    >
-                      <BookOpen className="w-5 h-5 text-white" />
-                      <span className="text-white">Write in Journal</span>
-                    </button>
+                {/* Breathe Tab */}
+                {activeTab === 'breathe' && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="text-center mb-8">
+                      <h1 className="text-white mb-2">Breathing Exercise</h1>
+                      <p className="text-white/70">Decompress after your shift</p>
+                    </div>
+
+                    <GlassCard className="min-h-[300px] flex items-center justify-center">
+                      <BreathingCircle />
+                    </GlassCard>
+
+                    <GlassCard>
+                      <h3 className="text-white mb-3">4-7-8 Technique</h3>
+                      <p className="text-white/60 text-sm mb-3">
+                        Perfect for post-shift decompression or between difficult patient situations
+                      </p>
+                      <ul className="space-y-2 text-white/70 text-sm">
+                        <li>• Breathe in for 4 seconds</li>
+                        <li>• Hold your breath for 7 seconds</li>
+                        <li>• Exhale slowly for 8 seconds</li>
+                        <li>• Repeat to reset your nervous system</li>
+                      </ul>
+                    </GlassCard>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300">
+                        <div className="text-white/90 mb-1">Session</div>
+                        <div className="text-white">5 min</div>
+                      </button>
+                      <button className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300">
+                        <div className="text-white/90 mb-1">Today</div>
+                        <div className="text-white">3 times</div>
+                      </button>
+                    </div>
                   </div>
-                </GlassCard>
+                )}
 
-                {/* Daily Affirmation for Nurses */}
-                <GlassCard className="text-center">
-                  <Sparkles className="w-8 h-8 text-yellow-200 mx-auto mb-3" />
-                  <p className="text-white/90 italic">
-                    "You can't pour from an empty cup. Taking care of yourself isn't selfish—it's essential."
-                  </p>
-                  <p className="text-white/60 text-sm mt-2">Affirmation for Nurses</p>
-                </GlassCard>
-              </div>
-            )}
+                {/* Journal Tab */}
+                {activeTab === 'journal' && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="flex items-center justify-between mb-8">
+                      <div>
+                        <h1 className="text-white mb-1">Shift Journal</h1>
+                        <p className="text-white/70 text-sm">Reflect on your nursing journey</p>
+                      </div>
+                      <button className="p-3 rounded-full backdrop-blur-md bg-white/20 border border-white/30 hover:bg-white/30 transition-all duration-300">
+                        <Plus className="w-5 h-5 text-white" />
+                      </button>
+                    </div>
 
-            {/* Breathe Tab */}
-            {activeTab === 'breathe' && (
-              <div className="space-y-6 animate-in fade-in duration-300">
-                <div className="text-center mb-8">
-                  <h1 className="text-white mb-2">Breathing Exercise</h1>
-                  <p className="text-white/70">Decompress after your shift</p>
-                </div>
-
-                <GlassCard className="min-h-[300px] flex items-center justify-center">
-                  <BreathingCircle />
-                </GlassCard>
-
-                <GlassCard>
-                  <h3 className="text-white mb-3">4-7-8 Technique</h3>
-                  <p className="text-white/60 text-sm mb-3">
-                    Perfect for post-shift decompression or between difficult patient situations
-                  </p>
-                  <ul className="space-y-2 text-white/70 text-sm">
-                    <li>• Breathe in for 4 seconds</li>
-                    <li>• Hold your breath for 7 seconds</li>
-                    <li>• Exhale slowly for 8 seconds</li>
-                    <li>• Repeat to reset your nervous system</li>
-                  </ul>
-                </GlassCard>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300">
-                    <div className="text-white/90 mb-1">Session</div>
-                    <div className="text-white">5 min</div>
-                  </button>
-                  <button className="backdrop-blur-md bg-white/10 border border-white/20 rounded-xl p-4 hover:bg-white/20 transition-all duration-300">
-                    <div className="text-white/90 mb-1">Today</div>
-                    <div className="text-white">3 times</div>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Journal Tab */}
-            {activeTab === 'journal' && (
-              <div className="space-y-6 animate-in fade-in duration-300">
-                <div className="flex items-center justify-between mb-8">
-                  <div>
-                    <h1 className="text-white mb-1">Shift Journal</h1>
-                    <p className="text-white/70 text-sm">Reflect on your nursing journey</p>
-                  </div>
-                  <button className="p-3 rounded-full backdrop-blur-md bg-white/20 border border-white/30 hover:bg-white/30 transition-all duration-300">
-                    <Plus className="w-5 h-5 text-white" />
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {journalEntries.map((entry, index) => (
-                    <JournalEntry key={index} {...entry} />
-                  ))}
-                </div>
-
-                <GlassCard className="text-center">
-                  <BookOpen className="w-8 h-8 text-white/60 mx-auto mb-3" />
-                  <p className="text-white/80 mb-2">Document your shift</p>
-                  <p className="text-white/60 text-sm">
-                    Processing difficult shifts through journaling helps prevent burnout and compassion fatigue
-                  </p>
-                </GlassCard>
-              </div>
-            )}
-
-            {/* Resources Tab */}
-            {activeTab === 'resources' && (
-              <div className="space-y-6 animate-in fade-in duration-300">
-                <div className="text-center mb-8">
-                  <h1 className="text-white mb-2">Nurse Wellness</h1>
-                  <p className="text-white/70">Resources designed for caregivers</p>
-                </div>
-
-                {/* Mood-Based Resources - Shows when mood is selected */}
-                {selectedMood && (
-                  <GlassCard className="animate-in fade-in duration-500">
-                    <h3 className="text-white mb-3">{moodResources[selectedMood as keyof typeof moodResources].title}</h3>
-                    <p className="text-white/60 text-sm mb-3">Personalized tips based on your mood</p>
-                    <div className="space-y-2">
-                      {moodResources[selectedMood as keyof typeof moodResources].tips.map((tip, index) => (
-                        <div key={index} className="text-white/80 text-sm py-2">
-                          {tip}
-                        </div>
+                    <div className="space-y-3">
+                      {journalEntries.map((entry, index) => (
+                        <JournalEntry key={index} {...entry} />
                       ))}
                     </div>
-                  </GlassCard>
+
+                    <GlassCard className="text-center">
+                      <BookOpen className="w-8 h-8 text-white/60 mx-auto mb-3" />
+                      <p className="text-white/80 mb-2">Document your shift</p>
+                      <p className="text-white/60 text-sm">
+                        Processing difficult shifts through journaling helps prevent burnout and compassion fatigue
+                      </p>
+                    </GlassCard>
+                  </div>
                 )}
 
-                <GlassCard>
-                  <h3 className="text-white mb-4">Guided Support</h3>
-                  <div className="space-y-3">
-                    <ResourceCard
-                      icon={Moon}
-                      title="Post-Night Shift Wind Down"
-                      description="Help your body transition to rest"
-                      duration="12 min"
-                    />
-                    <ResourceCard
-                      icon={Wind}
-                      title="Compassion Fatigue Relief"
-                      description="Release emotional burden"
-                      duration="15 min"
-                    />
-                    <ResourceCard
-                      icon={HeartPulse}
-                      title="Pre-Shift Centering"
-                      description="Prepare mentally for your shift"
-                      duration="8 min"
-                    />
-                    <ResourceCard
-                      icon={Users}
-                      title="Peer Support Circle"
-                      description="Connect with fellow nurses"
-                      duration="Live"
-                    />
-                  </div>
-                </GlassCard>
+                {/* Resources Tab */}
+                {activeTab === 'resources' && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="text-center mb-8">
+                      <h1 className="text-white mb-2">Nurse Wellness</h1>
+                      <p className="text-white/70">Resources designed for caregivers</p>
+                    </div>
 
-                <GlassCard>
-                  <h3 className="text-white mb-4">Nurse Self-Care</h3>
-                  <div className="space-y-3">
-                    <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                      <h4 className="text-white/90 mb-2">💧 Hydration on the Floor</h4>
-                      <p className="text-sm text-white/60">
-                        Set reminders to drink water between patient rounds
-                      </p>
-                    </div>
-                    <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                      <h4 className="text-white/90 mb-2">🥗 Nourish Between Shifts</h4>
-                      <p className="text-sm text-white/60">
-                        Prep meals ahead for rotating schedules
-                      </p>
-                    </div>
-                    <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                      <h4 className="text-white/90 mb-2">🌙 Sleep Schedule Tips</h4>
-                      <p className="text-sm text-white/60">
-                        Blackout curtains and white noise for day sleeping
-                      </p>
-                    </div>
-                    <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                      <h4 className="text-white/90 mb-2">🛑 Set Boundaries</h4>
-                      <p className="text-sm text-white/60">
-                        It's okay to say no to extra shifts when you need rest
-                      </p>
-                    </div>
-                  </div>
-                </GlassCard>
+                    {/* Mood-Based Resources - Shows when mood is selected */}
+                    {selectedMood && (
+                      <GlassCard className="animate-in fade-in duration-500">
+                        <h3 className="text-white mb-3">{moodResources[selectedMood as keyof typeof moodResources].title}</h3>
+                        <p className="text-white/60 text-sm mb-3">Personalized tips based on your mood</p>
+                        <div className="space-y-2">
+                          {moodResources[selectedMood as keyof typeof moodResources].tips.map((tip, index) => (
+                            <div key={index} className="text-white/80 text-sm py-2">
+                              {tip}
+                            </div>
+                          ))}
+                        </div>
+                      </GlassCard>
+                    )}
 
-                <GlassCard className="text-center">
-                  <p className="text-white/80 mb-2">Crisis Support</p>
-                  <p className="text-white/60 text-sm mb-3">
-                    If you're in crisis, reach out for help
-                  </p>
-                  <button className="backdrop-blur-md bg-white/20 border border-white/30 rounded-xl px-4 py-2 text-white hover:bg-white/30 transition-all duration-300">
-                    Nurse Helpline Resources
-                  </button>
-                </GlassCard>
-              </div>
+                    <GlassCard>
+                      <h3 className="text-white mb-4">Guided Support</h3>
+                      <div className="space-y-3">
+                        <ResourceCard
+                          icon={Moon}
+                          title="Post-Night Shift Wind Down"
+                          description="Help your body transition to rest"
+                          duration="12 min"
+                        />
+                        <ResourceCard
+                          icon={Wind}
+                          title="Compassion Fatigue Relief"
+                          description="Release emotional burden"
+                          duration="15 min"
+                        />
+                        <ResourceCard
+                          icon={HeartPulse}
+                          title="Pre-Shift Centering"
+                          description="Prepare mentally for your shift"
+                          duration="8 min"
+                        />
+                        <ResourceCard
+                          icon={Users}
+                          title="Peer Support Circle"
+                          description="Connect with fellow nurses"
+                          duration="Live"
+                        />
+                      </div>
+                    </GlassCard>
+
+                    <GlassCard>
+                      <h3 className="text-white mb-4">Nurse Self-Care</h3>
+                      <div className="space-y-3">
+                        <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
+                          <h4 className="text-white/90 mb-2">💧 Hydration on the Floor</h4>
+                          <p className="text-sm text-white/60">
+                            Set reminders to drink water between patient rounds
+                          </p>
+                        </div>
+                        <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
+                          <h4 className="text-white/90 mb-2">🥗 Nourish Between Shifts</h4>
+                          <p className="text-sm text-white/60">
+                            Prep meals ahead for rotating schedules
+                          </p>
+                        </div>
+                        <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
+                          <h4 className="text-white/90 mb-2">🌙 Sleep Schedule Tips</h4>
+                          <p className="text-sm text-white/60">
+                            Blackout curtains and white noise for day sleeping
+                          </p>
+                        </div>
+                        <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
+                          <h4 className="text-white/90 mb-2">🛑 Set Boundaries</h4>
+                          <p className="text-sm text-white/60">
+                            It's okay to say no to extra shifts when you need rest
+                          </p>
+                        </div>
+                      </div>
+                    </GlassCard>
+
+                    <GlassCard className="text-center">
+                      <p className="text-white/80 mb-2">Crisis Support</p>
+                      <p className="text-white/60 text-sm mb-3">
+                        If you're in crisis, reach out for help
+                      </p>
+                      <button className="backdrop-blur-md bg-white/20 border border-white/30 rounded-xl px-4 py-2 text-white hover:bg-white/30 transition-all duration-300">
+                        Nurse Helpline Resources
+                      </button>
+                    </GlassCard>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
           {/* Bottom Navigation */}
-          <div className="absolute bottom-0 left-0 right-0 pb-6 px-5">
-            <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl shadow-2xl p-2">
-              <div className="flex items-center justify-around">
-                <button
-                  onClick={() => setActiveTab('home')}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
-                    activeTab === 'home' ? 'bg-white/30' : 'hover:bg-white/10'
-                  }`}
-                >
-                  <Home className={`w-6 h-6 ${activeTab === 'home' ? 'text-white' : 'text-white/60'}`} />
-                  <span className={`text-xs ${activeTab === 'home' ? 'text-white' : 'text-white/60'}`}>
-                    Home
-                  </span>
-                </button>
+          {appState === 'main' && (
+            <div className="absolute bottom-0 left-0 right-0 pb-6 px-5">
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl shadow-2xl p-2">
+                <div className="flex items-center justify-around">
+                  <button
+                    onClick={() => setActiveTab('home')}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
+                      activeTab === 'home' ? 'bg-white/30' : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <Home className={`w-6 h-6 ${activeTab === 'home' ? 'text-white' : 'text-white/60'}`} />
+                    <span className={`text-xs ${activeTab === 'home' ? 'text-white' : 'text-white/60'}`}>
+                      Home
+                    </span>
+                  </button>
 
-                <button
-                  onClick={() => setActiveTab('breathe')}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
-                    activeTab === 'breathe' ? 'bg-white/30' : 'hover:bg-white/10'
-                  }`}
-                >
-                  <Wind className={`w-6 h-6 ${activeTab === 'breathe' ? 'text-white' : 'text-white/60'}`} />
-                  <span className={`text-xs ${activeTab === 'breathe' ? 'text-white' : 'text-white/60'}`}>
-                    Breathe
-                  </span>
-                </button>
+                  <button
+                    onClick={() => setActiveTab('breathe')}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
+                      activeTab === 'breathe' ? 'bg-white/30' : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <Wind className={`w-6 h-6 ${activeTab === 'breathe' ? 'text-white' : 'text-white/60'}`} />
+                    <span className={`text-xs ${activeTab === 'breathe' ? 'text-white' : 'text-white/60'}`}>
+                      Breathe
+                    </span>
+                  </button>
 
-                <button
-                  onClick={() => setActiveTab('journal')}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
-                    activeTab === 'journal' ? 'bg-white/30' : 'hover:bg-white/10'
-                  }`}
-                >
-                  <BookOpen className={`w-6 h-6 ${activeTab === 'journal' ? 'text-white' : 'text-white/60'}`} />
-                  <span className={`text-xs ${activeTab === 'journal' ? 'text-white' : 'text-white/60'}`}>
-                    Journal
-                  </span>
-                </button>
+                  <button
+                    onClick={() => setActiveTab('journal')}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
+                      activeTab === 'journal' ? 'bg-white/30' : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <BookOpen className={`w-6 h-6 ${activeTab === 'journal' ? 'text-white' : 'text-white/60'}`} />
+                    <span className={`text-xs ${activeTab === 'journal' ? 'text-white' : 'text-white/60'}`}>
+                      Journal
+                    </span>
+                  </button>
 
-                <button
-                  onClick={() => setActiveTab('resources')}
-                  className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
-                    activeTab === 'resources' ? 'bg-white/30' : 'hover:bg-white/10'
-                  }`}
-                >
-                  <Sparkles className={`w-6 h-6 ${activeTab === 'resources' ? 'text-white' : 'text-white/60'}`} />
-                  <span className={`text-xs ${activeTab === 'resources' ? 'text-white' : 'text-white/60'}`}>
-                    Resources
-                  </span>
-                </button>
+                  <button
+                    onClick={() => setActiveTab('resources')}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-2xl transition-all duration-300 ${
+                      activeTab === 'resources' ? 'bg-white/30' : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <Sparkles className={`w-6 h-6 ${activeTab === 'resources' ? 'text-white' : 'text-white/60'}`} />
+                    <span className={`text-xs ${activeTab === 'resources' ? 'text-white' : 'text-white/60'}`}>
+                      Resources
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

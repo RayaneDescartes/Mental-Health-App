@@ -5,11 +5,15 @@ interface JournalEntryProps {
   title: string;
   preview: string;
   mood: string;
+  onClick?: () => void;
 }
 
-export function JournalEntry({ date, title, preview, mood }: JournalEntryProps) {
+export function JournalEntry({ date, title, preview, mood, onClick }: JournalEntryProps) {
   return (
-    <button className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl p-4 hover:bg-white/20 transition-all duration-300 text-left group">
+    <button 
+      onClick={onClick}
+      className="w-full backdrop-blur-md bg-white/10 border border-white/20 rounded-2xl p-4 hover:bg-white/20 transition-all duration-300 text-left group"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">

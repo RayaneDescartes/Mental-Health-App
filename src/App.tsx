@@ -7,12 +7,39 @@ import { JournalEntry } from './components/JournalEntry';
 import { ResourceCard } from './components/ResourceCard';
 import { Login } from './components/Login';
 import { Personalization, PersonalizationData } from './components/Personalization';
+import { NewJournalModal } from './components/NewJournalModal';
+import { JournalDetailModal } from './components/JournalDetailModal';
 
 export default function App() {
   const [appState, setAppState] = useState<'login' | 'personalization' | 'main'>('login');
   const [activeTab, setActiveTab] = useState<'home' | 'breathe' | 'journal' | 'resources'>('home');
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [personalizationData, setPersonalizationData] = useState<PersonalizationData | null>(null);
+  const [showNewJournalModal, setShowNewJournalModal] = useState(false);
+  const [selectedJournalEntry, setSelectedJournalEntry] = useState<any | null>(null);
+  const [journalEntries, setJournalEntries] = useState([
+    {
+      date: 'Oct 9, 2025',
+      title: 'Night shift reflection',
+      preview: 'Made a real difference for my patient in room 412 today. Their family was so grateful...',
+      fullContent: 'Made a real difference for my patient in room 412 today. Their family was so grateful for the extra time I spent explaining the treatment plan and being there when they needed comfort. It reminded me why I chose nursing in the first place. Even on the hardest days, these moments make it all worthwhile.',
+      mood: '💙 Fulfilled',
+    },
+    {
+      date: 'Oct 7, 2025',
+      title: 'Feeling overwhelmed',
+      preview: 'Short-staffed again on the unit. Remembering why I became a nurse helps...',
+      fullContent: 'Short-staffed again on the unit. It was one of those shifts where you feel like you\'re constantly running and still falling behind. Remembering why I became a nurse helps me push through. I need to remember to ask for help and take breaks when I need them. Self-care isn\'t selfish.',
+      mood: '😰 Stressed',
+    },
+    {
+      date: 'Oct 5, 2025',
+      title: 'Post-shift decompression',
+      preview: 'Used the breathing exercises after a tough 12-hour shift. Really helped me let go...',
+      fullContent: 'Used the breathing exercises after a tough 12-hour shift. Really helped me let go of the stress and tension I was carrying. I\'m learning that taking care of myself isn\'t optional - it\'s necessary to be able to show up for my patients. Going to make the breathing exercises a regular part of my post-shift routine.',
+      mood: '😌 Calm',
+    },
+  ]);
 
   const handleLogin = () => {
     setAppState('personalization');
@@ -21,6 +48,21 @@ export default function App() {
   const handlePersonalizationComplete = (data: PersonalizationData) => {
     setPersonalizationData(data);
     setAppState('main');
+  };
+
+  const handleSaveJournal = (entry: { title: string; content: string; mood: string }) => {
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    
+    const newEntry = {
+      date: formattedDate,
+      title: entry.title,
+      preview: entry.content.substring(0, 80) + '...',
+      fullContent: entry.content,
+      mood: entry.mood,
+    };
+    
+    setJournalEntries([newEntry, ...journalEntries]);
   };
 
   const getPersonalizedQuote = (mood: string) => {
@@ -106,27 +148,6 @@ export default function App() {
     },
   };
 
-  const journalEntries = [
-    {
-      date: 'Oct 9, 2025',
-      title: 'Night shift reflection',
-      preview: 'Made a real difference for my patient in room 412 today. Their family was so grateful...',
-      mood: '💙 Fulfilled',
-    },
-    {
-      date: 'Oct 7, 2025',
-      title: 'Feeling overwhelmed',
-      preview: 'Short-staffed again on the unit. Remembering why I became a nurse helps...',
-      mood: '😰 Stressed',
-    },
-    {
-      date: 'Oct 5, 2025',
-      title: 'Post-shift decompression',
-      preview: 'Used the breathing exercises after a tough 12-hour shift. Really helped me let go...',
-      mood: '😌 Calm',
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-300 to-blue-400 flex items-center justify-center p-4">
       {/* iPhone Container */}
@@ -204,10 +225,6 @@ export default function App() {
                           isSelected={selectedMood === 'anxious'}
                           onClick={() => setSelectedMood('anxious')}
                         />
-                        <button className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl backdrop-blur-md bg-white/10 border border-white/20 hover:bg-white/20 transition-all duration-300">
-                          <Plus className="w-8 h-8 text-white/80" />
-                          <span className="text-sm text-white/80">More</span>
-                        </button>
                       </div>
                     </GlassCard>
 
@@ -300,14 +317,14 @@ export default function App() {
                         <h1 className="text-white mb-1">Shift Journal</h1>
                         <p className="text-white/70 text-sm">Reflect on your nursing journey</p>
                       </div>
-                      <button className="p-3 rounded-full backdrop-blur-md bg-white/20 border border-white/30 hover:bg-white/30 transition-all duration-300">
+                      <button className="p-3 rounded-full backdrop-blur-md bg-white/20 border border-white/30 hover:bg-white/30 transition-all duration-300" onClick={() => setShowNewJournalModal(true)}>
                         <Plus className="w-5 h-5 text-white" />
                       </button>
                     </div>
 
                     <div className="space-y-3">
                       {journalEntries.map((entry, index) => (
-                        <JournalEntry key={index} {...entry} />
+                        <JournalEntry key={index} {...entry} onClick={() => setSelectedJournalEntry(entry)} />
                       ))}
                     </div>
 
@@ -477,6 +494,21 @@ export default function App() {
           )}
         </div>
       </div>
+      
+      {/* Modals */}
+      {showNewJournalModal && (
+        <NewJournalModal
+          onClose={() => setShowNewJournalModal(false)}
+          onSave={handleSaveJournal}
+        />
+      )}
+      
+      {selectedJournalEntry && (
+        <JournalDetailModal
+          entry={selectedJournalEntry}
+          onClose={() => setSelectedJournalEntry(null)}
+        />
+      )}
     </div>
   );
 }

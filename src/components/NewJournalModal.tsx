@@ -80,7 +80,7 @@ export function NewJournalModal({ onClose, onSave }: NewJournalModalProps) {
             <div className="flex gap-3 pt-2">
               <button
                 onClick={onClose}
-                className="flex-1 bg-white/10 border border-white/20 rounded-xl py-3 text-white hover:bg-white/20 transition-all duration-300"
+                className="flex-1 bg-white/10 border border-white/20 rounded-xl py-3 text-white hover:bg-white/20 transition-all duration-300 text-center"
               >
                 Cancel
               </button>

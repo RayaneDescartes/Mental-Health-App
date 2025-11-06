@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { HeartPulse, Lock, User } from 'lucide-react';
+import { Lock, User } from 'lucide-react';
 import { GlassCard } from './GlassCard';
+import logoImage from 'figma:asset/2024aff3506e90efc74222d9d57d3f6e1c0e2b63.png';
 
 interface LoginProps {
   onLogin: () => void;
@@ -29,7 +30,7 @@ export function Login({ onLogin }: LoginProps) {
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <HeartPulse className="w-10 h-10 text-white" />
+            <img src={logoImage} alt="NURture Logo" className="w-16 h-16" />
             <h1 className="text-white">NURture</h1>
           </div>
           <p className="text-white/70">Your mental health companion</p>
@@ -74,12 +75,14 @@ export function Login({ onLogin }: LoginProps) {
               </div>
             )}
 
-            <button
-              type="submit"
-              className="w-full bg-white/20 border border-white/30 rounded-xl py-3 text-white hover:bg-white/30 transition-all duration-300"
-            >
-              Sign In
-            </button>
+            <div className="flex justify-center pt-2">
+              <button
+                type="submit"
+                className="w-full max-w-[200px] bg-white/20 border border-white/30 rounded-xl py-3 text-white hover:bg-white/30 transition-all duration-300"
+              >
+                Sign In
+              </button>
+            </div>
           </form>
         </GlassCard>
 

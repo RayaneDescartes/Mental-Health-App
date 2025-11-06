@@ -1001,6 +1001,11 @@
     transition-duration: .3s;
   }
 
+  .duration-500 {
+    --tw-duration: .5s;
+    transition-duration: .5s;
+  }
+
   .fade-in {
     --tw-enter-opacity: 0;
   }

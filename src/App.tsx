@@ -10,6 +10,59 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'breathe' | 'journal' | 'resources'>('home');
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
+  const moodQuotes = {
+    happy: "Your positive energy is contagious. Keep spreading that light throughout your unit! 🌟",
+    neutral: "Even on ordinary days, you're making an extraordinary difference in patients' lives.",
+    sad: "It's okay to feel this way. Your compassion shows how much you care. Remember to care for yourself too. 💙",
+    loved: "You are appreciated. The care you give comes back to you. You deserve all the love you share.",
+    anxious: "Take a deep breath. You've handled difficult situations before, and you'll get through this too. One step at a time. 🌊",
+  };
+
+  const moodResources = {
+    happy: {
+      title: "Celebrate Your Wins",
+      tips: [
+        "💫 Journal your positive moments from today",
+        "🎵 Create a playlist of uplifting songs for future shifts",
+        "🤝 Share your energy with colleagues who need support",
+      ]
+    },
+    neutral: {
+      title: "Maintain Your Balance",
+      tips: [
+        "☕ Take mindful breaks between tasks",
+        "📱 Connect with friends or family after your shift",
+        "🚶 Go for a short walk to reset your energy",
+      ]
+    },
+    sad: {
+      title: "Gentle Self-Care",
+      tips: [
+        "💙 Allow yourself to feel without judgment",
+        "🛁 Take a warm bath or shower to decompress",
+        "📞 Reach out to a trusted colleague or counselor",
+        "✍️ Write down what's weighing on your heart",
+      ]
+    },
+    loved: {
+      title: "Embrace the Connection",
+      tips: [
+        "💝 Write a gratitude note to someone who supported you",
+        "🌸 Practice loving-kindness meditation",
+        "🤗 Share appreciation with your care team",
+      ]
+    },
+    anxious: {
+      title: "Calm Your Mind",
+      tips: [
+        "🌊 Try the 4-7-8 breathing exercise",
+        "🧘 Practice grounding techniques (5-4-3-2-1)",
+        "📝 Write down your worries and set them aside",
+        "🎧 Listen to calming music or nature sounds",
+      ]
+    },
+  };
+
   const journalEntries = [
     {
       date: 'Oct 9, 2025',
@@ -101,6 +154,17 @@ export default function App() {
                     </button>
                   </div>
                 </GlassCard>
+
+                {/* Mood Quote - Shows when mood is selected */}
+                {selectedMood && (
+                  <GlassCard className="animate-in fade-in duration-500">
+                    <div className="text-center">
+                      <p className="text-white/90 italic">
+                        {moodQuotes[selectedMood as keyof typeof moodQuotes]}
+                      </p>
+                    </div>
+                  </GlassCard>
+                )}
 
                 {/* Quick Actions */}
                 <GlassCard>
@@ -208,6 +272,21 @@ export default function App() {
                   <h1 className="text-white mb-2">Nurse Wellness</h1>
                   <p className="text-white/70">Resources designed for caregivers</p>
                 </div>
+
+                {/* Mood-Based Resources - Shows when mood is selected */}
+                {selectedMood && (
+                  <GlassCard className="animate-in fade-in duration-500">
+                    <h3 className="text-white mb-3">{moodResources[selectedMood as keyof typeof moodResources].title}</h3>
+                    <p className="text-white/60 text-sm mb-3">Personalized tips based on your mood</p>
+                    <div className="space-y-2">
+                      {moodResources[selectedMood as keyof typeof moodResources].tips.map((tip, index) => (
+                        <div key={index} className="text-white/80 text-sm py-2">
+                          {tip}
+                        </div>
+                      ))}
+                    </div>
+                  </GlassCard>
+                )}
 
                 <GlassCard>
                   <h3 className="text-white mb-4">Guided Support</h3>

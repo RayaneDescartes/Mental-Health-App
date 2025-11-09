@@ -3,6 +3,7 @@ import { Home, Wind, BookOpen, Sparkles, Plus, HeartPulse, Users, Moon } from 'l
 import { MoodCard } from './components/MoodCard';
 import { GlassCard } from './components/GlassCard';
 import { BreathingCircle } from './components/BreathingCircle';
+import logoImage from './assets/logo.png';
 import { JournalEntry } from './components/JournalEntry';
 import { ResourceCard } from './components/ResourceCard';
 import { Login } from './components/Login';
@@ -185,7 +186,7 @@ export default function App() {
                     {/* Header with Logo */}
                     <div className="text-center mb-8">
                       <div className="flex items-center justify-center gap-2 mb-3">
-                        <HeartPulse className="w-8 h-8 text-white" />
+                        <img src={logoImage} alt="NURture Logo" className="w-8 h-8" />
                         <h1 className="text-white">NURture</h1>
                       </div>
                       <p className="text-white/70">How are you feeling after your shift?</p>

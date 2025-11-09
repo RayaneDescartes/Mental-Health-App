@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
 import { GlassCard } from './GlassCard';
-import logoImage from 'figma:asset/2024aff3506e90efc74222d9d57d3f6e1c0e2b63.png';
+import logoImage from '../assets/logo.png';
 
 interface LoginProps {
   onLogin: () => void;
